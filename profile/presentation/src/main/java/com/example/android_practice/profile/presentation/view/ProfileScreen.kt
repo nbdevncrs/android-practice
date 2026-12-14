@@ -110,6 +110,7 @@ private fun ProfileContent(
                         ResumeUiError.SERVER -> R.string.resume_server_error
                         ResumeUiError.INVALID_FILE -> R.string.resume_file_error
                         ResumeUiError.STORAGE -> R.string.resume_storage_error
+                        ResumeUiError.STORAGE_PERMISSION -> R.string.resume_storage_permission
                         ResumeUiError.NO_VIEWER -> R.string.resume_no_viewer
                     }
                     Text(stringResource(message), color = MaterialTheme.colorScheme.error)

@@ -36,7 +36,7 @@ class AppContainer(context: Context) {
     val filterBadgeCache by lazy { FilterBadgeCache(catalogFiltersRepository, applicationScope) }
 
     val profileData by lazy {
-        ProfileData(applicationContext, preferences, client) {
+        ProfileData(applicationContext, preferences) {
             val intent = Intent(applicationContext, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             }

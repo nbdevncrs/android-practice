@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,16 +68,16 @@ internal fun EditProfileScreen(
     }
     BackHandler(enabled = state.isBusy) { }
     if (showPhotoSource) {
-        AlertDialog(
+        PhotoSourceDialog(
             onDismissRequest = { showPhotoSource = false },
-            title = { Text(stringResource(R.string.profile_choose_photo)) },
-            text = {
-                Column {
-                    TextButton(onClick = { showPhotoSource = false; onGallery() }) { Text(stringResource(R.string.profile_gallery)) }
-                    TextButton(onClick = { showPhotoSource = false; onCamera() }) { Text(stringResource(R.string.profile_camera)) }
-                }
+            onGallery = {
+                showPhotoSource = false
+                onGallery()
             },
-            confirmButton = { TextButton(onClick = { showPhotoSource = false }) { Text(stringResource(R.string.cancel)) } },
+            onCamera = {
+                showPhotoSource = false
+                onCamera()
+            },
         )
     }
     Column(Modifier.fillMaxSize().imePadding()) {

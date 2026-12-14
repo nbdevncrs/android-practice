@@ -17,6 +17,7 @@
     <string name="resume_server_error">The server could not provide the resume. Check the link and try again.</string>
     <string name="resume_file_error">The link must return a PDF file up to 20 MB.</string>
     <string name="resume_storage_error">Unable to access the downloaded file. Please try again.</string>
+    <string name="resume_storage_permission">Allow storage access in app settings to save your resume to Downloads.</string>
     <string name="resume_no_viewer">No PDF viewer is installed. Install one and tap Open resume again.</string>
     <string name="cancel">Cancel</string>
     <string name="profile_choose_photo">Choose a photo</string>

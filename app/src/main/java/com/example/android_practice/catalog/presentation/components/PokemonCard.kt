@@ -17,10 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.android_practice.R
-import com.example.android_practice.catalog.domain.model.PokemonSummary
 
 @Composable
-internal fun PokemonCard(pokemon: PokemonSummary, onClick: () -> Unit) {
+internal fun PokemonCard(pokemon: PokemonCardUiModel, onClick: () -> Unit) {
     Card(onClick = onClick, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(14.dp)) {
             PokemonArtwork(pokemon.name, pokemon.imageUrl, Modifier.size(64.dp), pokemon.localImagePath)
@@ -28,8 +27,8 @@ internal fun PokemonCard(pokemon: PokemonSummary, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.pokemon_number, pokemon.id), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(pokemon.name.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text(pokemon.types.joinToString(" · ") { it.displayName() }, style = MaterialTheme.typography.bodyMedium)
+                Text(pokemon.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(pokemon.typesLabel, style = MaterialTheme.typography.bodyMedium)
             }
             Text("›", style = MaterialTheme.typography.headlineMedium)
         }

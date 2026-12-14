@@ -29,6 +29,7 @@ import com.example.android_practice.catalog.presentation.components.ErrorStatus
 import com.example.android_practice.catalog.presentation.components.LoadingStatus
 import com.example.android_practice.catalog.presentation.components.PokemonCard
 import com.example.android_practice.catalog.presentation.components.RefreshButton
+import com.example.android_practice.catalog.presentation.components.messageRes
 
 @Composable
 fun CatalogScreen(
@@ -59,9 +60,9 @@ fun CatalogScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (uiState) {
                 CatalogUiState.Loading -> LoadingStatus(stringResource(R.string.loading_catalog))
-                is CatalogUiState.Error -> ErrorStatus(uiState.error, onRetry)
+                is CatalogUiState.Error -> ErrorStatus(stringResource(uiState.error.messageRes), onRetry)
                 is CatalogUiState.Content -> {
-                    if (uiState.page.items.isEmpty()) {
+                    if (uiState.cards.isEmpty()) {
                         Text(stringResource(R.string.empty_catalog), modifier = Modifier.align(Alignment.Center))
                     } else {
                         LazyColumn(
@@ -70,7 +71,7 @@ fun CatalogScreen(
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(uiState.page.items, key = { it.id }) { item ->
+                            items(uiState.cards, key = { it.id }) { item ->
                                 PokemonCard(item, onClick = { onPokemonClick(item.id) })
                             }
                         }
