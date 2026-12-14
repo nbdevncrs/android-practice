@@ -10,9 +10,9 @@ data class PokemonDetailsDto(
     val height: Int,
     val weight: Int,
     val types: List<PokemonTypeDto>,
-    val abilities: List<PokemonAbilityDto>,
+    val abilities: List<PokemonAbilityDto> = emptyList(),
     val stats: List<PokemonStatDto>,
-    val sprites: PokemonSpritesDto,
+    val sprites: PokemonSpritesDto = PokemonSpritesDto(),
 )
 
 @Serializable

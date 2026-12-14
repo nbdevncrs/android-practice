@@ -10,7 +10,7 @@ internal sealed interface ResumeUiState {
     data class Error(val reason: ResumeUiError) : ResumeUiState
 }
 
-internal enum class ResumeUiError { INVALID_URL, NETWORK, SERVER, INVALID_FILE, STORAGE, NO_VIEWER }
+internal enum class ResumeUiError { INVALID_URL, NETWORK, SERVER, INVALID_FILE, STORAGE, STORAGE_PERMISSION, NO_VIEWER }
 
 internal fun ResumeError.toUiError(): ResumeUiError = when (this) {
     ResumeError.INVALID_URL -> ResumeUiError.INVALID_URL

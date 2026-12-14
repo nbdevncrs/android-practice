@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.android_practice.R
-import com.example.android_practice.catalog.domain.model.CatalogError
 
 @Composable
 fun LoadingStatus(message: String) {
@@ -33,14 +32,7 @@ fun LoadingStatus(message: String) {
 }
 
 @Composable
-fun ErrorStatus(error: CatalogError, onRetry: () -> Unit) {
-    val message = when (error) {
-        CatalogError.NETWORK -> R.string.error_network
-        CatalogError.NOT_FOUND -> R.string.error_not_found
-        CatalogError.REMOTE -> R.string.error_remote
-        CatalogError.INVALID_DATA -> R.string.error_invalid_data
-        CatalogError.STORAGE -> R.string.error_storage
-    }
+fun ErrorStatus(message: String, onRetry: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -49,7 +41,7 @@ fun ErrorStatus(error: CatalogError, onRetry: () -> Unit) {
         Text(stringResource(R.string.error_title), style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(message), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }

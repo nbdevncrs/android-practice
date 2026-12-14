@@ -27,13 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.android_practice.R
-import com.example.android_practice.catalog.domain.model.PokemonDetails
 import com.example.android_practice.catalog.presentation.components.ErrorStatus
 import com.example.android_practice.catalog.presentation.components.LoadingStatus
 import com.example.android_practice.catalog.presentation.components.PokemonArtwork
 import com.example.android_practice.catalog.presentation.components.RefreshButton
-import com.example.android_practice.catalog.presentation.components.displayName
-import java.util.Locale
+import com.example.android_practice.catalog.presentation.components.PokemonDetailsUiModel
+import com.example.android_practice.catalog.presentation.components.messageRes
 
 @Composable
 fun DetailsScreen(
@@ -75,40 +74,41 @@ fun DetailsScreen(
         }
         when (uiState) {
             DetailsUiState.Loading -> LoadingStatus(stringResource(R.string.loading_pokemon))
-            is DetailsUiState.Error -> ErrorStatus(uiState.error, onRetry)
-            is DetailsUiState.Content -> PokemonDetailsContent(uiState.pokemon)
+            is DetailsUiState.Error -> ErrorStatus(stringResource(uiState.error.messageRes), onRetry)
+            is DetailsUiState.Content -> PokemonDetailsContent(uiState.details)
         }
     }
 }
 
 @Composable
-private fun PokemonDetailsContent(pokemon: PokemonDetails) {
+private fun PokemonDetailsContent(pokemon: PokemonDetailsUiModel) {
+    val header = pokemon.header
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            PokemonArtwork(pokemon.name, pokemon.imageUrl, Modifier.size(120.dp), pokemon.localImagePath)
+            PokemonArtwork(header.name, header.imageUrl, Modifier.size(120.dp), header.localImagePath)
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.pokemon_number, pokemon.id), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(pokemon.name.displayName(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(pokemon.types.joinToString(" · ") { it.displayName() }, style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.pokemon_number, header.id), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(header.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(header.typesLabel, style = MaterialTheme.typography.bodyLarge)
         }
         Spacer(Modifier.height(24.dp))
         Card(Modifier.fillMaxWidth()) {
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Fact(stringResource(R.string.height), stringResource(R.string.height_value,
-                    String.format(Locale.US, "%.1f", pokemon.heightDecimeters / 10.0)))
-                Fact(stringResource(R.string.weight), stringResource(R.string.weight_value,
-                    String.format(Locale.US, "%.1f", pokemon.weightHectograms / 10.0)))
+                Fact(stringResource(R.string.height), stringResource(R.string.height_value, pokemon.heightMeters))
+                Fact(stringResource(R.string.weight), stringResource(R.string.weight_value, pokemon.weightKilograms))
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.abilities), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(8.dp))
-        pokemon.abilities.forEach { ability ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Text(ability.name.displayName(), modifier = Modifier.weight(1f))
-                if (ability.isHidden) {
-                    Text(stringResource(R.string.hidden_ability), style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (pokemon.abilities.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            Text(stringResource(R.string.abilities), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            pokemon.abilities.forEach { ability ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(ability.name, modifier = Modifier.weight(1f))
+                    if (ability.isHidden) {
+                        Text(stringResource(R.string.hidden_ability), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }

@@ -31,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.android_practice.R
-import com.example.android_practice.catalog.domain.model.CatalogError
 import com.example.android_practice.catalog.domain.model.PokemonType
 import com.example.android_practice.catalog.presentation.components.ErrorStatus
 import com.example.android_practice.catalog.presentation.components.LoadingStatus
@@ -62,7 +61,7 @@ fun FiltersScreen(
         if (state.isLoading) {
             LoadingStatus(stringResource(R.string.loading_filters))
         } else if (state.hasLoadError) {
-            ErrorStatus(CatalogError.STORAGE, onRetryLoading)
+            ErrorStatus(stringResource(R.string.error_storage), onRetryLoading)
         } else {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),

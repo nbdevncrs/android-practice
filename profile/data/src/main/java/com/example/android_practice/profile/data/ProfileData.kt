@@ -6,7 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.example.android_practice.profile.data.repository.DataStoreProfileRepository
 import com.example.android_practice.profile.data.repository.FileAvatarRepository
-import com.example.android_practice.profile.data.repository.HttpResumeRepository
+import com.example.android_practice.profile.data.repository.DownloadManagerResumeRepository
 import com.example.android_practice.profile.domain.repository.AvatarRepository
 import com.example.android_practice.profile.domain.repository.ProfileRepository
 import com.example.android_practice.profile.domain.repository.ResumeRepository
@@ -19,19 +19,16 @@ import com.example.android_practice.reminders.domain.repository.ReminderClock
 import com.example.android_practice.reminders.domain.repository.ReminderDelivery
 import com.example.android_practice.reminders.domain.repository.ReminderScheduler
 import com.example.android_practice.reminders.platform.ClassReminderNotifications
-import java.io.File
-import okhttp3.OkHttpClient
 
 class ProfileData(
     context: Context,
     preferences: DataStore<Preferences>,
-    client: OkHttpClient,
     openApplication: () -> PendingIntent,
 ) {
     private val applicationContext = context.applicationContext
     val profiles: ProfileRepository = DataStoreProfileRepository(preferences)
     val avatars: AvatarRepository = FileAvatarRepository(applicationContext)
-    val resumes: ResumeRepository = HttpResumeRepository(File(applicationContext.cacheDir, "profile/resumes"), client)
+    val resumes: ResumeRepository = DownloadManagerResumeRepository(applicationContext)
     val clock: ReminderClock = SystemReminderClock()
 
     private val notifications = ClassReminderNotifications(applicationContext, openApplication)

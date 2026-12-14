@@ -24,11 +24,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     api(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.core)
-    api(libs.okhttp)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver)
 
     androidTestImplementation(libs.androidx.junit)
 }

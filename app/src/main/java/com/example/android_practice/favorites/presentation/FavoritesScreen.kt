@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.android_practice.R
-import com.example.android_practice.catalog.domain.model.CatalogError
 import com.example.android_practice.catalog.presentation.components.ErrorStatus
 import com.example.android_practice.catalog.presentation.components.LoadingStatus
 import com.example.android_practice.catalog.presentation.components.PokemonCard
@@ -30,9 +29,9 @@ fun FavoritesScreen(state: FavoritesUiState, onRetry: () -> Unit, onPokemonClick
             modifier = Modifier.padding(20.dp))
         when (state) {
             FavoritesUiState.Loading -> LoadingStatus(stringResource(R.string.loading_favorites))
-            FavoritesUiState.Error -> ErrorStatus(CatalogError.STORAGE, onRetry)
+            FavoritesUiState.Error -> ErrorStatus(stringResource(R.string.error_storage), onRetry)
             is FavoritesUiState.Content -> {
-                if (state.pokemon.isEmpty()) {
+                if (state.cards.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.empty_favorites), modifier = Modifier.padding(24.dp))
                     }
@@ -42,7 +41,7 @@ fun FavoritesScreen(state: FavoritesUiState, onRetry: () -> Unit, onPokemonClick
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(16.dp),
                     ) {
-                        items(state.pokemon, key = { it.id }) { pokemon ->
+                        items(state.cards, key = { it.id }) { pokemon ->
                             PokemonCard(pokemon, onClick = { onPokemonClick(pokemon.id) })
                         }
                     }

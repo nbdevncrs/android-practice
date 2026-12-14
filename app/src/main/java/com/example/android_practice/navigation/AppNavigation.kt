@@ -9,14 +9,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -29,13 +26,14 @@ import androidx.navigation.navArgument
 import com.example.android_practice.AppContainer
 import com.example.android_practice.R
 import com.example.android_practice.core.diagnostics.NetworkDiagnosticsButton
-import com.example.android_practice.catalog.presentation.list.CatalogScreen
+import com.example.android_practice.catalog.presentation.list.CatalogRoute
+import com.example.android_practice.catalog.presentation.list.FILTERS_APPLIED
 import com.example.android_practice.catalog.presentation.list.CatalogViewModel
 import com.example.android_practice.catalog.presentation.details.DetailsRoute
 import com.example.android_practice.catalog.presentation.details.DetailsViewModel
-import com.example.android_practice.catalog.presentation.filters.FiltersScreen
+import com.example.android_practice.catalog.presentation.filters.FiltersRoute
 import com.example.android_practice.catalog.presentation.filters.FiltersViewModel
-import com.example.android_practice.favorites.presentation.FavoritesScreen
+import com.example.android_practice.favorites.presentation.FavoritesRoute
 import com.example.android_practice.favorites.presentation.FavoritesViewModel
 import com.example.android_practice.profile.presentation.navigation.ProfileDependencies
 import com.example.android_practice.profile.presentation.navigation.ProfileNavigation
@@ -45,7 +43,6 @@ private object Routes {
     const val CATALOG_GRAPH = "catalog_graph"
     const val CATALOG = "catalog"
     const val FILTERS = "filters"
-    const val FILTERS_APPLIED = "filtersApplied"
     const val DETAILS = "details/{${DetailsViewModel.POKEMON_ID_KEY}}"
     const val FAVORITES_GRAPH = "favorites_graph"
     const val FAVORITES = "favorites"
@@ -114,48 +111,27 @@ fun AppNavigation(container: AppContainer) {
         NavHost(navController, startDestination = Routes.CATALOG_GRAPH, modifier = Modifier.padding(padding)) {
             navigation(startDestination = Routes.CATALOG, route = Routes.CATALOG_GRAPH) {
                 composable(Routes.CATALOG) { entry ->
-                    val vm: CatalogViewModel = viewModel(viewModelStoreOwner = entry, factory = catalogFactory)
-                    val uiState by vm.uiState.collectAsStateWithLifecycle()
-                    val hasActiveFilters by container.filterBadgeCache.isActive.collectAsStateWithLifecycle()
-                    val filtersApplied by entry.savedStateHandle
-                        .getStateFlow(Routes.FILTERS_APPLIED, false).collectAsStateWithLifecycle()
-                    LaunchedEffect(filtersApplied) {
-                        if (filtersApplied) {
-                            vm.reloadFilters()
-                            entry.savedStateHandle[Routes.FILTERS_APPLIED] = false
-                        }
-                    }
-                    CatalogScreen(
-                        uiState = uiState,
-                        hasActiveFilters = hasActiveFilters,
+                    CatalogRoute(
+                        entry = entry,
+                        factory = catalogFactory,
+                        filterBadgeCache = container.filterBadgeCache,
                         onFiltersClick = { navController.navigate(Routes.FILTERS) { launchSingleTop = true } },
-                        onRefresh = vm::refresh,
-                        onRetry = vm::retry,
                         onPokemonClick = { id ->
                             navController.navigate(Routes.details(id)) { launchSingleTop = true }
                         },
                     )
                 }
                 composable(Routes.FILTERS) { entry ->
-                    val vm: FiltersViewModel = viewModel(viewModelStoreOwner = entry, factory = filtersFactory)
-                    val state by vm.uiState.collectAsStateWithLifecycle()
-                    val hasAppliedFilters by vm.hasAppliedFilters.collectAsStateWithLifecycle()
-                    LaunchedEffect(state.isSaved) {
-                        if (state.isSaved && navController.currentBackStackEntry == entry) {
-                            navController.previousBackStackEntry?.savedStateHandle
-                                ?.set(Routes.FILTERS_APPLIED, true)
-                            navController.popBackStack()
-                        }
-                    }
-                    FiltersScreen(
-                        state = state,
-                        hasAppliedFilters = hasAppliedFilters,
+                    FiltersRoute(
+                        entry = entry,
+                        factory = filtersFactory,
                         onBack = { navController.popBackStack() },
-                        onNameChange = vm::setNameQuery,
-                        onTypeChange = vm::setType,
-                        onReset = vm::reset,
-                        onApply = vm::apply,
-                        onRetryLoading = vm::retryLoading,
+                        onApplied = {
+                            if (navController.currentBackStackEntry == entry) {
+                                navController.previousBackStackEntry?.savedStateHandle?.set(FILTERS_APPLIED, true)
+                                navController.popBackStack()
+                            }
+                        },
                     )
                 }
                 composable(
@@ -167,9 +143,7 @@ fun AppNavigation(container: AppContainer) {
             }
             navigation(startDestination = Routes.FAVORITES, route = Routes.FAVORITES_GRAPH) {
                 composable(Routes.FAVORITES) { entry ->
-                    val vm: FavoritesViewModel = viewModel(viewModelStoreOwner = entry, factory = favoritesFactory)
-                    val state by vm.uiState.collectAsStateWithLifecycle()
-                    FavoritesScreen(state, onRetry = vm::retry, onPokemonClick = { id ->
+                    FavoritesRoute(entry, favoritesFactory, onPokemonClick = { id ->
                         navController.navigate(Routes.favoriteDetails(id)) { launchSingleTop = true }
                     })
                 }
